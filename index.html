@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Biografía</title>
+    <link rel="icon" type="image/png" href="escudoInem.png">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:        #0d0d0f;
+            --surface:   #141418;
+            --border:    rgba(255,255,255,0.07);
+            --accent:    #00e5ff;
+            --accent2:   #7b5ea7;
+            --text:      #e8e8f0;
+            --muted:     #7a7a90;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── NOISE OVERLAY ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 0;
+            opacity: .4;
+        }
+
+        /* ── GLOW BLOBS ── */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .blob-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(0,229,255,.12), transparent 70%);
+            top: -100px; left: -100px;
+            animation: drift1 14s ease-in-out infinite alternate;
+        }
+        .blob-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(123,94,167,.15), transparent 70%);
+            bottom: 0; right: -80px;
+            animation: drift2 18s ease-in-out infinite alternate;
+        }
+        @keyframes drift1 { to { transform: translate(60px, 80px); } }
+        @keyframes drift2 { to { transform: translate(-50px, -70px); } }
+
+        /* ── WRAPPER ── */
+        .wrapper {
+            position: relative; z-index: 1;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 60px 24px 100px;
+        }
+
+        /* ── HEADER ── */
+        header {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            margin-bottom: 72px;
+            opacity: 0;
+            animation: fadeUp .8s .1s ease forwards;
+        }
+        .avatar-ring {
+            flex-shrink: 0;
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            padding: 3px;
+            background: conic-gradient(var(--accent), var(--accent2), var(--accent));
+            animation: spin 8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .avatar-inner {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: var(--bg);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem; font-weight: 800;
+            color: var(--accent);
+            animation: spin 8s linear infinite reverse;
+        }
+        .header-text {}
+        .header-text h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.6rem, 5vw, 2.4rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: #fff;
+        }
+        .header-text h1 span { color: var(--accent); }
+        .header-text p {
+            margin-top: 6px;
+            font-size: .85rem;
+            color: var(--muted);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 50%, transparent 100%);
+            margin-bottom: 52px;
+            opacity: 0;
+            animation: fadeUp .6s .3s ease forwards;
+        }
+
+        /* ── SECTION LABEL ── */
+        .label {
+            font-size: .7rem;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeUp .7s ease forwards;
+            transition: border-color .3s, transform .3s;
+        }
+        .card:hover {
+            border-color: rgba(0,229,255,.25);
+            transform: translateY(-3px);
+        }
+        .card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        .card:hover::before { opacity: 1; }
+
+        .card:nth-child(1) { animation-delay: .4s; }
+        .card:nth-child(2) { animation-delay: .55s; }
+
+        .card p {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: #c0c0d4;
+        }
+
+        /* ── TAGS ── */
+        .tags {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            margin-top: 18px;
+        }
+        .tag {
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            background: rgba(255,255,255,.03);
+            transition: all .25s;
+        }
+        .tag:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0,229,255,.06);
+        }
+
+        /* ── QUOTE CARD (Bolívar) ── */
+        .card-quote {
+            padding-left: 40px;
+        }
+        .card-quote::after {
+            content: '"';
+            position: absolute;
+            top: 16px; left: 20px;
+            font-size: 4rem;
+            line-height: 1;
+            color: var(--accent2);
+            opacity: .4;
+            font-family: Georgia, serif;
+        }
+
+        /* ── VIDEO SECTION ── */
+        .video-wrap {
+            opacity: 0;
+            animation: fadeUp .7s .7s ease forwards;
+        }
+        .video-wrap .label { margin-top: 16px; }
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 40px rgba(0,229,255,.06);
+        }
+        .video-container iframe {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: 0;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            margin-top: 64px;
+            text-align: center;
+            font-size: .75rem;
+            color: var(--muted);
+            opacity: 0;
+            animation: fadeUp .6s .9s ease forwards;
+        }
+        footer span { color: var(--accent); }
+
+        /* ── KEYFRAMES ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="wrapper">
+
+        <!-- HEADER -->
+        <header>
+            <div class="avatar-ring">
+                <div class="avatar-inner">AJ</div>
+            </div>
+            <div class="header-text">
+                <h1>Andres Julian <span>Moreno</span></h1>
+                <p>Estudiante · Tecnología &amp; Ciberseguridad</p>
+            </div>
+        </header>
+
+        <div class="divider"></div>
+
+        <!-- ABOUT ME -->
+        <div class="label">Sobre mí</div>
+        <div class="card">
+            <p>
+                Hola, mi nombre es Andres Julian Moreno Hernandez. Nací en Bogotá D.C. el 20 de abril del 2008.
+                Actualmente soy estudiante y me apasiona aprender sobre tecnología,
+                programación, videojuegos, diseño y ciberseguridad. También disfruto escuchar música,
+                jugar, dibujar y seguir desarrollando nuevas habilidades.
+            </p>
+            <div class="tags">
+                <span class="tag">💻 Programación</span>
+                <span class="tag">🎮 Videojuegos</span>
+                <span class="tag">🎨 Diseño</span>
+                <span class="tag">🔐 Ciberseguridad</span>
+                <span class="tag">🎵 Música</span>
+            </div>
+        </div>
+
+        <!-- BOLÍVAR -->
+        <div class="label">Personaje histórico</div>
+        <div class="card card-quote">
+            <p>
+                Simón Bolívar fue un importante personaje histórico conocido como
+                <strong style="color:#fff">"El Libertador"</strong>. Nació en Venezuela y lideró la independencia de
+                varios países de América del Sur, incluyendo Colombia. Gracias a sus
+                ideas y liderazgo, muchas naciones lograron obtener su libertad.
+            </p>
+        </div>
+
+        <!-- VIDEO -->
+        <div class="video-wrap">
+            <div class="label">Video</div>
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/vjBFftpQxxM?si=x2YaekqvJODKjQcC"
+                    title="YouTube video player"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            Hecho con <span>♥</span> · Andres Julian Moreno · 2025
+        </footer>
+
+    </div>
+</body>
+</html>
